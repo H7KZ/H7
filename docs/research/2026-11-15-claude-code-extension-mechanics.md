@@ -1,4 +1,4 @@
-# Claude Code extension mechanics: research for H7KZ/Agents
+# Claude Code extension mechanics: research for H7KZ/H7
 
 Date: 2026-11-15. Local Claude Code: `2.1.295` (`claude --version`). Docs host is now `code.claude.com/docs/en/...` (old `docs.claude.com/en/docs/claude-code/...` paths redirect there).
 
@@ -101,7 +101,7 @@ Abbreviations for sources:
   "plugins": [ {"name": "core", "source": "./plugins/core", "description": "..."} ] }
 ```
 - Entry `source` types: relative path, `github` (`repo`, `ref`, `sha`), `url` (any git), `git-subdir` (monorepo path), `archive` (zip+`sha256`), `npm`, `command`. [mkt]
-- Users run `claude plugin marketplace add H7KZ/Agents` (or `/plugin marketplace add`), then `claude plugin install core@h7kz`. `#ref` pins a branch or tag. The marketplace name comes from the JSON, not the repo. [host]
+- Users run `claude plugin marketplace add H7KZ/H7` (or `/plugin marketplace add`), then `claude plugin install core@h7kz`. `#ref` pins a branch or tag. The marketplace name comes from the JSON, not the repo. [host]
 - **A repo can be both marketplace and plugin.** mattpocock uses `"source": "./"` with plugin.json at the same root. [mp] `.claude-plugin/marketplace.json`
 - Keep the entry `name` equal to the manifest `name`. The entry name is the install key; the manifest name is the namespace. [mkt]
 - `renames` map plus `forceRemoveDeletedPlugins` let you rename or remove plugins without breaking installs. There is no deprecation state. [host]
@@ -128,11 +128,11 @@ Abbreviations for sources:
 ### Sync options compared (facts)
 | Mechanism | What syncs | Update path | Hooks/agents? | Cross-tool | Windows notes |
 |---|---|---|---|---|---|
-| **Git marketplace + plugin** (`marketplace add H7KZ/Agents`) | skills, agents, hooks, MCP, output styles, bin | auto-update (once turned on) or `plugin update`. Commit-SHA versioning if `version` is omitted | yes. Plugin agents **ignore `hooks`, `mcpServers`, `permissionMode`** [agents] | Codex and Copilot CLIs reportedly install from the same `.claude-plugin/marketplace.json` (mp README: `codex plugin marketplace add mattpocock/skills`; mp has no `.codex-plugin/`). **Unverified against Codex docs.** Codex sets `CLAUDE_PLUGIN_ROOT` for hook compatibility [codex-hooks] | copied to cache. Symlink rules above |
-| **Local-directory marketplace** (on the authoring machine: `marketplace add <home>/Documents/GitHub/Agents`) | same | **in place**: edits are live after `/reload-plugins` | yes | – | no copy, so no symlink issues |
+| **Git marketplace + plugin** (`marketplace add H7KZ/H7`) | skills, agents, hooks, MCP, output styles, bin | auto-update (once turned on) or `plugin update`. Commit-SHA versioning if `version` is omitted | yes. Plugin agents **ignore `hooks`, `mcpServers`, `permissionMode`** [agents] | Codex and Copilot CLIs reportedly install from the same `.claude-plugin/marketplace.json` (mp README: `codex plugin marketplace add mattpocock/skills`; mp has no `.codex-plugin/`). **Unverified against Codex docs.** Codex sets `CLAUDE_PLUGIN_ROOT` for hook compatibility [codex-hooks] | copied to cache. Symlink rules above |
+| **Local-directory marketplace** (on the authoring machine: `marketplace add <home>/Documents/GitHub/H7`) | same | **in place**: edits are live after `/reload-plugins` | yes | – | no copy, so no symlink issues |
 | **Plugin dir under `~/.claude/skills/<name>`** (`@skills-dir`) | whole plugin, in place | `git pull` | yes (no trust prompt for your own `~/.claude/skills`) | the skills subdirs are not auto-seen by other tools | needs a symlink or junction into the repo, or a clone there |
 | **Symlink each skill** into `~/.claude/skills` + `~/.agents/skills` (mp `scripts/link-skills.sh`) | skills only | `git pull` | no; hooks need a settings.json merge, agents need a `~/.claude/agents` link | yes: `~/.agents/skills` is read by Codex [codex-skills], Cursor [cursor], Gemini [gemini]. Cursor also reads `~/.claude/skills` | `ln -s` in Git Bash makes copies unless `MSYS=winsymlinks:nativestrict` and Developer Mode are set |
-| **skills.sh** (`npx skills add H7KZ/Agents`) | copies skills | `npx skills update` (manual) | no | yes (multi-agent installer) | already in use on this machine |
+| **skills.sh** (`npx skills add H7KZ/H7`) | copies skills | `npx skills update` (manual) | no | yes (multi-agent installer) | already in use on this machine |
 | **Install script** (bootstrap.ps1 + .sh) | anything | re-run | yes (can merge settings) | yes | you own all the edge cases |
 
 ---
@@ -309,12 +309,12 @@ A config shape implied by the workflow (for the grilling session, not decided): 
 
 ## 9. Recommended architecture options (opinion; for grilling)
 
-**A. H7KZ/Agents = marketplace + one "core" plugin, Agent-Skills-compliant, mattpocock as a dependency** *(recommended starting point)*
+**A. H7KZ/H7 = marketplace + one "core" plugin, Agent-Skills-compliant, mattpocock as a dependency** *(recommended starting point)*
 - Layout: `.claude-plugin/marketplace.json` (`name: h7kz`) + `plugins/core/{.claude-plugin/plugin.json, skills/, agents/, hooks/hooks.json, scripts/*.mjs}`. Omit `version` so updates track commits.
-- Authoring machine: `claude plugin marketplace add <home>/Documents/GitHub/Agents` (in place, live edits). Other machines: `claude plugin marketplace add H7KZ/Agents` with `autoUpdate: true` in `~/.claude/settings.json` `extraKnownMarketplaces`.
+- Authoring machine: `claude plugin marketplace add <home>/Documents/GitHub/H7` (in place, live edits). Other machines: `claude plugin marketplace add H7KZ/H7` with `autoUpdate: true` in `~/.claude/settings.json` `extraKnownMarketplaces`.
 - Depend on `mattpocock-skills@claude-plugins-official` (cross-marketplace dependency, allowlisted), or simply document installing it. Don't vendor it. Remove the stale skills.sh symlinks and the desktop-upload copy.
 - Hooks as exec-form `node` scripts (cross-OS). The Stop gate is registered via the **`/ship` skill's frontmatter `hooks`** so it's only active while the workflow runs.
-- Other tools: the same `skills/` are spec-compliant (`name` = dir, plus `agents/openai.yaml`). Expose them via Codex/Copilot plugin install (if it reads `.claude-plugin`, unverified) or `npx skills add H7KZ/Agents`.
+- Other tools: the same `skills/` are spec-compliant (`name` = dir, plus `agents/openai.yaml`). Expose them via Codex/Copilot plugin install (if it reads `.claude-plugin`, unverified) or `npx skills add H7KZ/H7`.
 - Pros: one mechanism syncs skills, agents and hooks; namespaced (`/core:ship`) with no collisions with bundled or mp skills; auto-update; validator (`claude plugin validate --strict`) can run in CI.
 - Cons: namespaced names are longer. Plugin agents can't carry hooks, MCP or permissionMode. Edits on other machines need a push and an update. Paths can't escape the plugin dir.
 

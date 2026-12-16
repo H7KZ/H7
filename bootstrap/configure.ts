@@ -7,7 +7,9 @@ import { inspectDevLink } from '../plugins/h7/scripts/devlink.ts';
 import { duplicateSkillLinks, installedPlugins, knownMarketplaces, LEGACY_PLUGIN, mattpocockSkillNames, OFFICIAL_MARKETPLACE, OFFICIAL_MARKETPLACE_SOURCE, OFFICIAL_PLUGIN, removeMattpocockLockEntries } from '../plugins/h7/scripts/duplicates.ts';
 import { nodeAtLeast } from '../plugins/h7/scripts/doctor.ts';
 
-export const GITHUB_SOURCE = 'H7KZ/Agents';
+export const GITHUB_SOURCE = 'H7KZ/H7';
+/** Earlier names of the repo; GitHub redirects them, so a marketplace added under one is the same source. */
+export const LEGACY_GITHUB_SOURCES = ['H7KZ/Agents'];
 export const PLUGIN = 'h7@h7kz';
 
 export interface Options {
@@ -144,7 +146,11 @@ function sameSource(known: unknown, wanted: Record<string, unknown>): boolean {
   const have = (known as { source?: Record<string, unknown> } | null)?.source ?? {};
   const want = wanted.source as Record<string, unknown>;
   if (have?.source !== want.source) return false;
-  return want.source === 'github' ? have.repo === want.repo : resolve(String(have.path)) === resolve(String(want.path));
+  if (want.source === 'github') {
+    const repo = String(have.repo).toLowerCase();
+    return [want.repo, ...LEGACY_GITHUB_SOURCES].some((r) => String(r).toLowerCase() === repo);
+  }
+  return resolve(String(have.path)) === resolve(String(want.path));
 }
 
 class Runner {

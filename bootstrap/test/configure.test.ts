@@ -125,7 +125,7 @@ describe('mergeSettings', () => {
 
 describe('marketplaceEntry and shellRun', () => {
   it('builds github and directory entries with autoUpdate', () => {
-    assert.deepEqual(marketplaceEntry(null), { source: { source: 'github', repo: 'H7KZ/Agents' }, autoUpdate: true });
+    assert.deepEqual(marketplaceEntry(null), { source: { source: 'github', repo: 'H7KZ/H7' }, autoUpdate: true });
     assert.deepEqual(marketplaceEntry('/x/y'), { source: { source: 'directory', path: '/x/y' }, autoUpdate: true });
   });
 
@@ -174,7 +174,7 @@ describe('configure: full run', () => {
     const h = harness({ files: { '.claude/settings.json': '{\n  "model": "x"\n}\n' } });
     assert.equal(await configure(opts(), h.deps), 0);
     assert.deepEqual(installing(h), [
-      'claude plugin marketplace add H7KZ/Agents',
+      'claude plugin marketplace add H7KZ/H7',
       'claude plugin marketplace add anthropics/claude-plugins-official',
       'claude plugin install h7@h7kz',
       'claude plugin install mattpocock-skills@claude-plugins-official',
@@ -192,13 +192,13 @@ describe('configure: full run', () => {
     const h = harness();
     assert.equal(await configure(opts(), h.deps), 0);
     assert.equal(existsSync(`${settingsPath(h.home)}.h7bak`), false);
-    assert.equal(JSON.parse(readFileSync(settingsPath(h.home), 'utf8')).extraKnownMarketplaces.h7kz.source.repo, 'H7KZ/Agents');
+    assert.equal(JSON.parse(readFileSync(settingsPath(h.home), 'utf8')).extraKnownMarketplaces.h7kz.source.repo, 'H7KZ/H7');
   });
 
   it('is idempotent: a second run on a configured machine runs nothing and changes nothing', async () => {
     const files = {
       '.claude/settings.json': JSON.stringify({ extraKnownMarketplaces: { h7kz: marketplaceEntry(null) } }),
-      '.claude/plugins/known_marketplaces.json': JSON.stringify({ h7kz: { source: { source: 'github', repo: 'H7KZ/Agents' } }, 'claude-plugins-official': {} }),
+      '.claude/plugins/known_marketplaces.json': JSON.stringify({ h7kz: { source: { source: 'github', repo: 'H7KZ/H7' } }, 'claude-plugins-official': {} }),
       '.claude/plugins/installed_plugins.json': JSON.stringify({ plugins: { 'h7@h7kz': [], 'mattpocock-skills@claude-plugins-official': [] } }),
       '.h7/.keep': '',
     };
@@ -219,7 +219,7 @@ describe('configure: full run', () => {
     assert.deepEqual(installing(h), []);
     assert.equal(readFileSync(settingsPath(h.home), 'utf8'), '{}');
     assert.equal(existsSync(join(h.home, '.h7')), false);
-    assert.ok(h.logs.some((l) => l === '[dry-run] run: claude plugin marketplace add H7KZ/Agents'));
+    assert.ok(h.logs.some((l) => l === '[dry-run] run: claude plugin marketplace add H7KZ/H7'));
     assert.ok(h.logs.some((l) => l.startsWith('[dry-run] merge extraKnownMarketplaces.h7kz')));
     assert.ok(h.logs.some((l) => l.startsWith('[dry-run] create ')));
     assert.match(h.logs.at(-1) as string, /dry run complete/);
@@ -432,7 +432,7 @@ describe('configure: settings.json handling', () => {
       const line = [command, ...args].join(' ');
       if (line.startsWith('claude plugin marketplace add')) {
         const now = JSON.parse(readFileSync(file, 'utf8'));
-        now.extraKnownMarketplaces = { ...now.extraKnownMarketplaces, h7kz: { source: { source: 'github', repo: 'H7KZ/Agents' } }, 'claude-plugins-official': { source: { source: 'github', repo: 'anthropics/claude-plugins-official' } } };
+        now.extraKnownMarketplaces = { ...now.extraKnownMarketplaces, h7kz: { source: { source: 'github', repo: 'H7KZ/H7' } }, 'claude-plugins-official': { source: { source: 'github', repo: 'anthropics/claude-plugins-official' } } };
         writeFileSync(file, JSON.stringify(now, null, 2));
       }
       return inner(command, args);
@@ -534,7 +534,7 @@ describe('configure: marketplace source mismatch', () => {
   const warned = (h: Harness) => h.logs.filter((l) => /^warning: marketplace h7kz/.test(l));
 
   it('warns and explains how to switch when --local meets a github marketplace, and does not add', async () => {
-    const h = harness({ files: known({ source: { source: 'github', repo: 'H7KZ/Agents' } }) });
+    const h = harness({ files: known({ source: { source: 'github', repo: 'H7KZ/H7' } }) });
     assert.equal(await configure(opts({ local: repoRoot }), h.deps), 0);
     assert.equal(warned(h).length, 1);
     assert.match(warned(h)[0] as string, /claude plugin marketplace remove h7kz/);
@@ -546,6 +546,15 @@ describe('configure: marketplace source mismatch', () => {
       const h = harness({ files: known(entry) });
       assert.equal(await configure(opts(), h.deps), 0);
       assert.equal(warned(h).length, 1, JSON.stringify(entry));
+    }
+  });
+
+  it('treats the old repo name H7KZ/Agents (GitHub redirects it) as the same source, in any case', async () => {
+    for (const repo of ['H7KZ/Agents', 'h7kz/agents', 'H7KZ/H7', 'h7kz/h7']) {
+      const h = harness({ files: known({ source: { source: 'github', repo } }) });
+      assert.equal(await configure(opts(), h.deps), 0);
+      assert.equal(warned(h).length, 0, repo);
+      assert.ok(h.logs.some((l) => /already added/.test(l)), repo);
     }
   });
 
@@ -665,7 +674,7 @@ describe('configure: dry-run output quoting', () => {
   });
 
   it('quote leaves plain arguments alone', () => {
-    assert.equal(quote('H7KZ/Agents'), 'H7KZ/Agents');
+    assert.equal(quote('H7KZ/H7'), 'H7KZ/H7');
     assert.equal(quote('C:\\a\\b'), 'C:\\a\\b');
     assert.equal(quote('a b'), '"a b"');
   });

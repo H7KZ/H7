@@ -25,8 +25,8 @@ function env(over: Partial<DoctorEnv> & { files?: Record<string, string>; fail?:
 const byId = (checks: Check[], id: string): Check => checks.find((c) => c.id === id) as Check;
 
 const healthyFiles = {
-  '.claude/plugins/known_marketplaces.json': JSON.stringify({ h7kz: { source: { source: 'github', repo: 'H7KZ/Agents' } } }),
-  '.claude/settings.json': JSON.stringify({ extraKnownMarketplaces: { h7kz: { source: { source: 'github', repo: 'H7KZ/Agents' }, autoUpdate: true } } }),
+  '.claude/plugins/known_marketplaces.json': JSON.stringify({ h7kz: { source: { source: 'github', repo: 'H7KZ/H7' } } }),
+  '.claude/settings.json': JSON.stringify({ extraKnownMarketplaces: { h7kz: { source: { source: 'github', repo: 'H7KZ/H7' }, autoUpdate: true } } }),
   '.claude/plugins/installed_plugins.json': JSON.stringify({ plugins: { 'mattpocock-skills@claude-plugins-official': [], 'h7@h7kz': [] } }),
   '.h7/.keep': '',
 };
@@ -94,7 +94,7 @@ describe('runChecks failures', () => {
   it('fails an unknown marketplace and warns about auto-update', () => {
     const checks = runChecks(env({ files: { '.h7/.keep': '' } }));
     assert.equal(byId(checks, 'marketplace').status, 'fail');
-    assert.match(byId(checks, 'marketplace').fix as string, /marketplace add H7KZ\/Agents/);
+    assert.match(byId(checks, 'marketplace').fix as string, /marketplace add H7KZ\/H7/);
     assert.equal(byId(checks, 'auto-update').status, 'warn');
   });
 

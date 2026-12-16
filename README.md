@@ -1,6 +1,6 @@
-# Agents
+# H7
 
-[![ci](https://github.com/H7KZ/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/H7KZ/Agents/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![ci](https://github.com/H7KZ/H7/actions/workflows/ci.yml/badge.svg)](https://github.com/H7KZ/H7/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 `h7` is a universal, cross-repo agent workflow for Claude Code, shipped as a plugin from the `h7kz` marketplace
 (this repo). It invests in the agent's environment (guards, checks, verification) instead of reading every diff.
@@ -15,12 +15,12 @@ stale duplicate mattpocock copies (it lists them and asks first; `--yes` skips t
 
 ```powershell
 # Windows (PowerShell)
-git clone https://github.com/H7KZ/Agents.git; powershell -ExecutionPolicy Bypass -File Agents\bootstrap\install.ps1
+git clone https://github.com/H7KZ/H7.git; powershell -ExecutionPolicy Bypass -File H7\bootstrap\install.ps1
 ```
 
 ```sh
 # macOS / Linux
-git clone https://github.com/H7KZ/Agents.git && sh Agents/bootstrap/install.sh
+git clone https://github.com/H7KZ/H7.git && sh H7/bootstrap/install.sh
 ```
 
 Options: `--dry-run` (print only), `--dev <repo>` (authoring machine, live edits, see below), `--local <path>` (add the
@@ -36,7 +36,7 @@ A directory marketplace (`--local`) does NOT give live edits: Claude Code copies
 added for h7 and `h7@h7kz` is uninstalled, otherwise h7 and its hook would load twice. Run `/reload-plugins` after edits.
 Evidence: [ADR 0003](docs/adr/0003-sync-marketplace-plugin.md). `/h7:doctor` reports which mode is active and fails if both are.
 
-Without the bootstrap: `claude plugin marketplace add H7KZ/Agents` then `claude plugin install h7@h7kz`. A plain `marketplace add` leaves `autoUpdate` off, so `/h7:doctor` fails the `auto-update` check until you set `extraKnownMarketplaces.h7kz.autoUpdate` to `true` in `~/.claude/settings.json` (the bootstrap does this).
+Without the bootstrap: `claude plugin marketplace add H7KZ/H7` then `claude plugin install h7@h7kz`. A plain `marketplace add` leaves `autoUpdate` off, so `/h7:doctor` fails the `auto-update` check until you set `extraKnownMarketplaces.h7kz.autoUpdate` to `true` in `~/.claude/settings.json` (the bootstrap does this).
 
 ### Workspace mode (team repos)
 

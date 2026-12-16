@@ -1,6 +1,6 @@
 # Agent trust layer: source research
 
-Date: 2026-11-15. Purpose: inputs for a modular, cross-repo, cross-harness skill/script/hook system (H7KZ/Agents) covering research → grill → implement → verify → review → loop → ship/CI-watch.
+Date: 2026-11-15. Purpose: inputs for a modular, cross-repo, cross-harness skill/script/hook system (H7KZ/H7) covering research → grill → implement → verify → review → loop → ship/CI-watch.
 
 Relevance key: **[A]** directly applicable, **[P]** partially applicable, **[F]** enterprise-governance fluff / marketing.
 
@@ -206,10 +206,10 @@ Source: https://nhimg.org/glossary/agent-trust-layer/. Glossary checklist.
 
 Mapped to the user's workflow steps (1 research … 7 ship/CI).
 
-1. **Two-tier layout: universal skills in H7KZ/Agents, generated project-local skills in each repo.** pstack's universal skills (`create-verification-skill`, `create-formal-verification-skill`, `correct`) *generate* repo-specific artifacts (`verify-<app>/` with feature map, formal verify skill with sync commit, lint rules + rule↔enforcer table). The universal layer stays stack-agnostic; stack knowledge lives in the repo. Sources: §2.4, §2.6.
+1. **Two-tier layout: universal skills in H7KZ/H7, generated project-local skills in each repo.** pstack's universal skills (`create-verification-skill`, `create-formal-verification-skill`, `correct`) *generate* repo-specific artifacts (`verify-<app>/` with feature map, formal verify skill with sync commit, lint rules + rule↔enforcer table). The universal layer stays stack-agnostic; stack knowledge lives in the repo. Sources: §2.4, §2.6.
 2. **Router + playbooks + leaf principles.** One entry skill matches the task to a playbook and copies steps verbatim into a todo list (skips recorded with reasons). Encode the user's 7-step workflow as playbooks (feature, bug-fix, refactor, investigation, ship). Keep principles as tiny named leaves so playbooks cite instead of restate. Source: §2.2, §2.3.
 3. **Explicit invocation by default.** `disable-model-invocation: true` + trigger-front-loaded descriptions + path-scoped skills (`paths:`) avoid accidental triggering across many repos. Source: §2.1, §2.7.
-4. **Canonical skill source + generated per-harness trees + CI drift check.** pstack writes Cursor-canonical skills, maps them via an adapter doc, generates the Claude Code tree, and fails CI if the generated tree is stale. Same for H7KZ/Agents: one source → Claude Code / Cursor / Codex outputs, with a sync/install script that is idempotent. Source: §2.1.
+4. **Canonical skill source + generated per-harness trees + CI drift check.** pstack writes Cursor-canonical skills, maps them via an adapter doc, generates the Claude Code tree, and fails CI if the generated tree is stale. Same for H7KZ/H7: one source → Claude Code / Cursor / Codex outputs, with a sync/install script that is idempotent. Source: §2.1.
 5. **Model roles as a config file, not hard-coded.** One per-machine rules file maps roles (implementer, verifier, adversary panel, cross-judge) to models + budget; skills fall back to defaults. Keeps skills portable across machines/plans. Source: §2.1 `setup-pstack`.
 6. **Step 2 (grill) filter.** Before asking the user, classify: if a run or prototype can answer it, prototype; only product/preference calls go to the user. Pair with `architect` rationale template "Open questions and risks" as the grilling agenda. Sources: §2.2, `P/skills/architect/references/rationale-template.md`.
 7. **Step 3 (implement): data shape first, staged commits that tell a story.** Failing repro/test commit before the fix; subtraction commit before reshape; baseline before treatment. Throughput checkpoint before fan-out; one worktree per parallel agent. Sources: §2.3 bug-fix, feature, `principle-sequence-verifiable-units`.
@@ -231,7 +231,7 @@ Mapped to the user's workflow steps (1 research … 7 ship/CI).
 
 1. **Harness targets.** Claude Code only, or also Cursor/Codex/others? Determines whether to adopt pstack's canonical-source + generated-trees + adapter approach or write Claude-native only.
 2. **Reuse vs fork pstack.** Install pstack as a dependency (it supports Claude Code via `/plugin install pstack@cursor-plugins`), vendor-fork selected skills (MIT), or only borrow patterns? Fork means owning upkeep; dependency means accepting poteto's style and Cursor-centric naming.
-3. **Sync mechanism across machines.** Git clone + symlink into `~/.claude/skills`, a Claude Code plugin marketplace from H7KZ/Agents, or an install script? Per-machine config (model roles, tokens) kept out of the repo?
+3. **Sync mechanism across machines.** Git clone + symlink into `~/.claude/skills`, a Claude Code plugin marketplace from H7KZ/H7, or an install script? Per-machine config (model roles, tokens) kept out of the repo?
 4. **Universal vs project-local split.** Which artifacts live in each target repo (verify skill, feature map, lint rules, rule↔enforcer table, formal checks) and are they committed there? Committing them changes every repo you touch.
 5. **Invocation policy.** Explicit-only (`disable-model-invocation`) vs auto-triggered skills vs hooks that always run. How much runs without being asked?
 6. **Hook strictness.** Which hooks block (exit 2) vs warn, which commands are on the always-pause list, and whether an LLM judge is in the loop for ambiguous commands.
@@ -245,5 +245,5 @@ Mapped to the user's workflow steps (1 research … 7 ship/CI).
 14. **Comment policy.** Adopt Tan's ~99% comment ban + `no-comments` pass universally, or per-repo opt-in?
 15. **Commit/PR conventions.** Conventional Commits + pstack PR body sections as universal defaults, or follow each repo's existing conventions when present?
 16. **Script runtime.** Bun/Node/Deno for bundled CLIs (pstack uses bun with self-bootstrapping lockfile), or POSIX shell + Python? Windows (Git Bash/PowerShell) must work on your machines.
-17. **Learning-loop approval.** Should `correct`/`reflect`-style edits auto-apply to H7KZ/Agents, or always go through a PR you approve?
+17. **Learning-loop approval.** Should `correct`/`reflect`-style edits auto-apply to H7KZ/H7, or always go through a PR you approve?
 18. **Read the blocked sources?** Medium (Topuz) post and Reddit thread need manual reading; decide if worth it.

@@ -5,7 +5,7 @@ Thanks for helping. Read `AGENTS.md` first (hard rules, rule-to-enforcer table) 
 ## Setup
 
 ```sh
-git clone https://github.com/H7KZ/Agents.git && cd Agents
+git clone https://github.com/H7KZ/H7.git && cd H7
 npm ci
 npm run check            # typecheck, skill lint, manifest check, all tests (run before every commit)
 npm run test:coverage    # 100% line, branch and function gate

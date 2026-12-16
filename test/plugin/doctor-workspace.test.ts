@@ -11,7 +11,7 @@ import { cleanupTmp, tmpDir, writeTree } from '../../scripts/test/helpers.ts';
 cleanupTmp();
 
 const healthy = {
-  '.claude/plugins/known_marketplaces.json': JSON.stringify({ h7kz: { source: { source: 'github', repo: 'H7KZ/Agents' } } }),
+  '.claude/plugins/known_marketplaces.json': JSON.stringify({ h7kz: { source: { source: 'github', repo: 'H7KZ/H7' } } }),
   '.claude/settings.json': JSON.stringify({ extraKnownMarketplaces: { h7kz: { autoUpdate: true } } }),
   '.claude/plugins/installed_plugins.json': JSON.stringify({ plugins: { 'mattpocock-skills@claude-plugins-official': [], 'h7@h7kz': [] } }),
   '.h7/.keep': '',

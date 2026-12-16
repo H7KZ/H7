@@ -77,7 +77,7 @@ function marketplaceChecks(env: DoctorEnv, dev: boolean): Check[] {
   }
   if (entry === undefined) {
     return [
-      { id: 'marketplace', status: 'fail', detail: 'marketplace h7kz is not known to Claude Code', fix: 'Run bootstrap/install.ps1 (Windows) or bootstrap/install.sh, or: claude plugin marketplace add H7KZ/Agents' },
+      { id: 'marketplace', status: 'fail', detail: 'marketplace h7kz is not known to Claude Code', fix: 'Run bootstrap/install.ps1 (Windows) or bootstrap/install.sh, or: claude plugin marketplace add H7KZ/H7' },
       { id: 'auto-update', status: 'warn', detail: 'cannot check auto-update without the marketplace' },
     ];
   }
